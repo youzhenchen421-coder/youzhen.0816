@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>響應式側邊欄導航</title>
+    
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS 變數定義 (方便調整顏色) --- */
+        :root {
+            --body-color: #E4E9F7;         /* 右側內容背景色 */
+            --sidebar-color: #11101d;      /* 側邊欄深色背景 */
+            --primary-color: #695CFE;      /* 主色調 (紫色) */
+            --primary-color-light: #F6F5FF;
+            --toggle-color: #FFF;
+            --text-color: #CCC;            /* 默認文字顏色 */
+            --active-nav-bg: linear-gradient(90deg, #695CFE 0%, #9D5CFE 100%); /* 選中項目的漸層背景 */
+            
+            --tran-02: all 0.2s ease;
+            --tran-03: all 0.3s ease;
+            --tran-04: all 0.4s ease;
+            --tran-05: all 0.5s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            background: var(--body-color);
+            transition: var(--tran-05);
+        }
+
+        /* --- 側邊欄主體 --- */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 250px; /* 展開寬度 */
+            background: var(--sidebar-color);
+            padding: 10px 14px;
+            transition: var(--tran-05);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; /* 讓底部內容自動推到底 */
+        }
+
+        /* 收合狀態 class */
+        .sidebar.close {
+            width: 88px; /* 收合寬度 */
+        }
+
+        /* --- 頂部標題與切換按鈕 --- */
+        .sidebar header {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .sidebar .image-text {
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar header .image {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 60px;
+        }
+
+        .sidebar header .image img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%; /* 圓形頭像 */
+            object-fit: cover;
+            border: 2px solid var(--text-color);
+        }
+
+        .sidebar header .toggle {
+            position: absolute;
+            top: 50%;
+            right: -25px;
+            transform: translateY(-50%) rotate(180deg); /* 箭頭向左 */
+            height: 30px;
+            width: 30px;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: var(--sidebar-color);
+            font-size: 22px;
+            cursor: pointer;
+            transition: var(--tran-03);
+            color: #fff;
+            border: 3px solid var(--body-color); /* 增加外圈讓其看起來像浮在邊緣 */
+        }
+
+        /* 收合時箭頭轉向 */
+        .sidebar.close header .toggle {
+            transform: translateY(-50%) rotate(0deg);
+        }
+
+        /* --- 導航選單列表 --- */
+        .sidebar .menu-bar {
+            height: calc(100% - 50px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-y: auto; /* 防止內容溢出 */
+        }
+        
+        /* 隱藏滾動條但保留功能 */
+        .menu-bar::-webkit-scrollbar{
+            display: none;
+        }
+
+        .sidebar li {
+            height: 50px;
+            margin-top: 10px;
+            list-style: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar li .icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 60px;
+            font-size: 22px;
+        }
+
+        .sidebar li .icon,
+        .sidebar li .text {
+            color: var(--text-color);
+            transition: var(--tran-02);
+        }
+
+        .sidebar li a {
+            text-decoration: none;
+            height: 100%;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            border-radius: 6px;
+            transition: var(--tran-04);
+        }
+
+        /* 滑鼠懸停效果 */
+        .sidebar li a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .sidebar li a:hover .icon,
+        .sidebar li a:hover .text {
+            color: var(--toggle-color);
+        }
+
+        /* 激活狀態 (Active) - 模擬圖片中的 "通知" 選項 */
+        .sidebar li.active a {
+            background: var(--active-nav-bg);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+        }
+        
+        .sidebar li.active a .icon,
+        .sidebar li.active a .text {
+            color: #fff;
+        }
+
+        .sidebar .text {
+            font-size: 16px;
+            font-weight: 500;
+            white-space: nowrap;
+            opacity: 1;
+        }
+
+        /* 收合時隱藏文字 */
+        .sidebar.close .text {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* --- 底部區域 (個人資料與登出) --- */
+        .bottom-content {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: 10px;
+            padding-top: 10px;
+        }
+
+        /* 右側內容區域 (模擬主畫面) */
+        .home {
+            position: relative;
+            left: 250px;
+            height: 100vh;
+            width: calc(100% - 250px);
+            background: var(--body-color);
+            transition: var(--tran-05);
+            padding: 20px;
+        }
+
+        .sidebar.close ~ .home {
+            left: 88px;
+            width: calc(100% - 88px);
+        }
+        
+        .home-text{
+            font-size: 30px;
+            font-weight: 500;
+            color: #333;
+            padding: 12px 60px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <header>
+            <div class="image-text">
+                <span class="image">
+                    <img src="Q.png" alt="User Profile">
+                </span>
+                <div class="text logo-text" style="margin-left: 10px;">
+                    <span class="name" style="display:block; font-size:16px; color:white;">宥蓁</span>
+                </div>
+            </div>
+
+            <i class='bx bx-chevron-right toggle'></i>
+        </header>
+
+        <div class="menu-bar">
+            <div class="menu">
+                <ul class="menu-links">
+                    <li class="nav-link">
+                        <a href="#">
+                            <i class='bx bx-grid-alt icon'></i>
+                            <span class="text nav-text">儀表板</span>
+                        </a>
+                    </li>
+                    <li class="nav-link">
+                        <a href="#">
+                            <i class='bx bx-calendar icon'></i>
+                            <span class="text nav-text">日曆</span>
+                        </a>
+                    </li>
+                    <li class="nav-link active">
+                        <a href="#">
+                            <i class='bx bx-bell icon'></i>
+                            <span class="text nav-text">通知</span>
+                        </a>
+                    </li>
+                    <li class="nav-link">
+                        <a href="#">
+                            <i class='bx bx-pie-chart-alt-2 icon'></i>
+                            <span class="text nav-text">分析</span>
+                        </a>
+                    </li>
+                    <li class="nav-link">
+                        <a href="#">
+                            <i class='bx bx-bookmark icon'></i>
+                            <span class="text nav-text">書籤</span>
+                        </a>
+                    </li>
+                    <li class="nav-link">
+                        <a href="#">
+                            <i class='bx bx-cog icon'></i>
+                            <span class="text nav-text">設定</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="bottom-content">
+                <ul>
+                    <li class="">
+                        <a href="#">
+                            <i class='bx bx-user icon'></i>
+                            <span class="text nav-text">個人資料</span>
+                        </a>
+                    </li>
+                    <li class="">
+                        <a href="#">
+                            <i class='bx bx-log-out icon'></i>
+                            <span class="text nav-text">登出</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <section class="home">
+        <div class="home-text">宥蓁學習天地 </div>
+        </section>
+
+    <script>
+        const body = document.querySelector('body'),
+              sidebar = body.querySelector('nav'),
+              toggle = body.querySelector(".toggle"),
+              modeSwitch = body.querySelector(".toggle-switch"),
+              modeText = body.querySelector(".mode-text");
+
+        // 點擊切換按鈕事件
+        toggle.addEventListener("click", () => {
+            sidebar.classList.toggle("close");
+        });
+
+        // 點擊菜單項目的簡單交互 (可選)
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                // 移除所有項目的 active class
+                navLinks.forEach(nav => nav.classList.remove('active'));
+                // 為當前點擊的項目添加 active class
+                this.classList.add('active');
+            });
+        });
+    </script>
+
+</body>
+</html>
